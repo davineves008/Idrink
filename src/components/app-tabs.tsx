@@ -1,281 +1,248 @@
+
 import {
   Tabs,
+  TabSlot,
   TabList,
   TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
 } from 'expo-router/ui';
+import { usePathname, router } from 'expo-router';
+import React, { useState } from 'react';
+
 
 import {
-  Pressable,
   View,
-  StyleSheet,
   Text,
+  Pressable,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
 } from 'react-native';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { logout } from '../services/auth';
+import { useCarrinho } from '../constants/contextCarrinho';
+
+const ROTAS_SEM_MENU = ['/', '/cadastro'];
+
+const OPCOES = [
+  { nome: 'Home', icone: '🏠', rota: '/explore' },
+  { nome: 'Bebidas', icone: '🥤', rota: '/Bebidas' },
+  { nome: 'Lanches', icone: '🍔', rota: '/Lanches' },
+  { nome: 'Pedidos', icone: '🧾', rota: '/Pedidos' },
+  { nome: 'Carrinho', icone: '🛒', rota: '/Carrinho' },
+];
+
 export default function AppTabs() {
+  const [menuAberto, setMenuAberto] = useState(false);
+  const pathname = usePathname();
+  const insets = useSafeAreaInsets();
+  const { limpar } = useCarrinho();
+
+  const esconder = ROTAS_SEM_MENU.includes(pathname);
+
+  async function sair() {
+    setMenuAberto(false);
+    await logout();
+    limpar?.();
+    router.replace('/');
+  }
+
+  function navegar(rota: string) {
+    setMenuAberto(false);
+    router.navigate(rota as any);
+  }
+
   return (
     <Tabs>
+      <View style={{ flex: 1 }}>
+        {/* CABEÇALHO */}
+        {!esconder && (
+          <View style={[
+            styles.header,
+            { paddingTop: insets.top + 10 }
+          ]}>
+            <Pressable
+              style={styles.menuButton}
+              onPress={() => setMenuAberto(true)}
+            >
+              <Text style={styles.menuIcon}>☰</Text>
+            </Pressable>
 
-      {/* CONTEÚDO DAS TELAS */}
-      <TabSlot style={{ flex: 1 }} />
+            <Text style={styles.logo}>🍹 IDrink</Text>
+          </View>
+        )}
 
-      {/* MENU INFERIOR */}
-      <TabList asChild>
-        <CustomTabList>
+        {/* TELAS */}
+        <TabSlot style={{ flex: 1 }} />
+      </View>
 
-          {/* LOGIN */}
-          <TabTrigger name="index" href="/" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>👤</Text>
-              <Text style={styles.label}>Login</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* HOME */}
-          <TabTrigger name="home" href="/explore" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>🏠</Text>
-              <Text style={styles.label}>Home</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* BEBIDAS */}
-          <TabTrigger name="Bebidas" href="/Bebidas" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>🥤</Text>
-              <Text style={styles.label}>Bebidas</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* LANCHES */}
-          <TabTrigger name="Lanches" href="/Lanches" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>🍔</Text>
-              <Text style={styles.label}>Lanches</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* PEDIDOS */}
-          <TabTrigger name="Pedidos" href="/Pedidos" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>🧾</Text>
-              <Text style={styles.label}>Pedidos</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* CARRINHO */}
-          <TabTrigger name="Carrinho" href="/Carrinho" asChild>
-            <TabButton>
-              <Text style={styles.iconText}>🛒</Text>
-              <Text style={styles.label}>Carrinho</Text>
-            </TabButton>
-          </TabTrigger>
-
-          {/* CADASTRO (registrado, mas escondido do menu) */}
-          <TabTrigger
-            name="cadastro"
-            href="/cadastro"
-            style={{ display: 'none' }}
-          />
-
-        </CustomTabList>
+      {/* REGISTRO DAS ROTAS - MENU OCULTO */}
+      <TabList style={{ display: 'none' }}>
+        <TabTrigger name="index" href="/" />
+        <TabTrigger name="home" href="/explore" />
+        <TabTrigger name="Bebidas" href="/Bebidas" />
+        <TabTrigger name="Lanches" href="/Lanches" />
+        <TabTrigger name="Pedidos" href="/Pedidos" />
+        <TabTrigger name="Carrinho" href="/Carrinho" />
+        <TabTrigger name="cadastro" href="/cadastro" />
       </TabList>
 
+      {/* MENU LATERAL */}
+      <Modal
+        visible={menuAberto}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuAberto(false)}
+      >
+        <View style={styles.modalContainer}>
+          <Pressable
+            style={styles.fundo}
+            onPress={() => setMenuAberto(false)}
+          />
+
+          <View style={[
+            styles.menuLateral,
+            {
+              paddingTop: insets.top + 20,
+              paddingBottom: insets.bottom + 20
+            }
+          ]}>
+            <View style={styles.menuHeader}>
+              <Text style={styles.menuLogo}>🍹 IDrink</Text>
+
+              <TouchableOpacity
+                onPress={() => setMenuAberto(false)}
+              >
+                <Text style={styles.fechar}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.linha} />
+
+            {OPCOES.map((item) => (
+              <TouchableOpacity
+                key={item.rota}
+                style={[
+                  styles.menuItem,
+                  pathname === item.rota && styles.itemAtivo
+                ]}
+                onPress={() => navegar(item.rota)}
+              >
+                <Text style={styles.itemIcon}>
+                  {item.icone}
+                </Text>
+
+                <Text style={styles.itemTexto}>
+                  {item.nome}
+                </Text>
+              </TouchableOpacity>
+            ))}
+
+            <View style={{ flex: 1 }} />
+
+            <View style={styles.linha} />
+
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={sair}
+            >
+              <Text style={styles.itemIcon}>🚪</Text>
+              <Text style={styles.itemTexto}>Sair</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </Tabs>
   );
 }
 
-
-/* ==========================================
-   BOTÃO
-========================================== */
-
-export function TabButton({
-  children,
-  isFocused,
-  ...props
-}: TabTriggerSlotProps) {
-
-  return (
-    <Pressable
-      {...props}
-      style={({ pressed }) => [
-        styles.tabButton,
-        pressed && styles.pressed,
-      ]}
-    >
-      <View
-        style={[
-          styles.tabButtonView,
-          isFocused && styles.tabButtonActive,
-        ]}
-      >
-        {children}
-      </View>
-    </Pressable>
-  );
-}
-
-
-/* ==========================================
-   MENU
-========================================== */
-
-export function CustomTabList(props: TabListProps) {
-  const insets = useSafeAreaInsets();
-
-  return (
-    <View
-      {...props}
-      style={[
-        styles.tabListContainer,
-        { paddingBottom: Math.max(insets.bottom, 10) },
-      ]}
-    >
-      <View style={styles.innerContainer}>
-
-        {/* LOGO */}
-        <View style={styles.logoContainer}>
-          <Text style={styles.logo}>🍹</Text>
-          <Text style={styles.logoText}>IDrink</Text>
-        </View>
-
-        {/* BOTÕES */}
-        <View style={styles.buttonsContainer}>
-          {props.children}
-        </View>
-
-      </View>
-    </View>
-  );
-}
-
-
-/* ==========================================
-   ESTILOS
-========================================== */
-
 const styles = StyleSheet.create({
-
-  tabListContainer: {
-    position: 'absolute',
-
-    bottom: 0,
-    left: 0,
-    right: 0,
-
-    paddingHorizontal: 8,
-    paddingBottom: 10,
-
-    backgroundColor: 'transparent',
-  },
-
-  innerContainer: {
-    minHeight: 72,
-
+  header: {
     backgroundColor: '#ff7a00',
-
-    borderRadius: 18,
-
+    paddingHorizontal: 18,
+    paddingBottom: 14,
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    paddingHorizontal: 8,
-
-    elevation: 8,
-
-    shadowColor: '#000',
-
-    shadowOffset: {
-      width: 0,
-      height: -3,
-    },
-
-    shadowOpacity: 0.15,
-
-    shadowRadius: 8,
+    gap: 18,
   },
 
-  logoContainer: {
-    width: 50,
+  menuButton: {
+    padding: 5,
+  },
 
-    alignItems: 'center',
-
-    justifyContent: 'center',
-
-    marginRight: 5,
+  menuIcon: {
+    fontSize: 28,
+    color: '#fff',
   },
 
   logo: {
-    fontSize: 21,
-  },
-
-  logoText: {
+    fontSize: 23,
+    fontWeight: 'bold',
     color: '#fff',
-
-    fontSize: 11,
-
-    fontWeight: '800',
   },
 
-  buttonsContainer: {
+  modalContainer: {
     flex: 1,
-
     flexDirection: 'row',
-
-    justifyContent: 'space-around',
-
-    alignItems: 'center',
+  },
+  fundo: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
 
-  tabButton: {
-    flex: 1,
-
-    alignItems: 'center',
-
-    justifyContent: 'center',
+  menuLateral: {
+    width: '78%',
+    maxWidth: 320,
+    height: '100%',
+    backgroundColor: '#fff',
+    paddingHorizontal: 20,
   },
 
-  tabButtonView: {
-    minWidth: 50,
+  menuHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
 
-    paddingVertical: 7,
+  menuLogo: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: '#ff7a00',
+  },
 
-    paddingHorizontal: 3,
+  fechar: {
+    fontSize: 25,
+    color: '#555',
+  },
 
+  linha: {
+    height: 1,
+    backgroundColor: '#eee',
+    marginVertical: 15,
+  },
+
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 12,
     borderRadius: 12,
-
-    alignItems: 'center',
-
-    justifyContent: 'center',
+    gap: 15,
   },
 
-  tabButtonActive: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
+  itemAtivo: {
+    backgroundColor: '#fff0e2',
   },
 
-  iconText: {
-    fontSize: 18,
-
-    marginBottom: 2,
+  itemIcon: {
+    fontSize: 22,
   },
 
-  label: {
-    color: '#fff',
-
-    fontSize: 9,
-
+  itemTexto: {
+    fontSize: 16,
     fontWeight: '600',
-
-    textAlign: 'center',
+    color: '#333',
   },
-
-  pressed: {
-    opacity: 0.65,
-  },
-
 });
