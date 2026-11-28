@@ -9,6 +9,7 @@ import { usePathname, router } from 'expo-router';
 import React, { useState } from 'react';
 
 
+
 import {
   View,
   Text,
@@ -22,6 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { logout } from '../services/auth';
 import { useCarrinho } from '../constants/contextCarrinho';
+import { Ionicons } from '@expo/vector-icons';
 
 const ROTAS_SEM_MENU = ['/', '/cadastro'];
 
@@ -146,8 +148,9 @@ export default function AppTabs() {
             <TouchableOpacity
               style={styles.menuItem}
               onPress={sair}
+            
             >
-              <Text style={styles.itemIcon}>🚪</Text>
+              <Ionicons name="log-out-outline" size={24} color="#fff" />
               <Text style={styles.itemTexto}>Sair</Text>
             </TouchableOpacity>
           </View>
@@ -156,7 +159,6 @@ export default function AppTabs() {
     </Tabs>
   );
 }
-
 const styles = StyleSheet.create({
   header: {
     backgroundColor: '#ff7a00',
@@ -195,7 +197,7 @@ const styles = StyleSheet.create({
     width: '78%',
     maxWidth: 320,
     height: '100%',
-    backgroundColor: '#fff',
+    backgroundColor: '#ff7a00', // era '#fff'
     paddingHorizontal: 20,
   },
 
@@ -209,17 +211,17 @@ const styles = StyleSheet.create({
   menuLogo: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#ff7a00',
+    color: '#fff', // era '#ff7a00'
   },
 
   fechar: {
     fontSize: 25,
-    color: '#555',
+    color: '#fff', // era '#555'
   },
 
   linha: {
     height: 1,
-    backgroundColor: '#eee',
+    backgroundColor: 'rgba(255,255,255,0.35)', // era '#eee'
     marginVertical: 15,
   },
 
@@ -233,7 +235,7 @@ const styles = StyleSheet.create({
   },
 
   itemAtivo: {
-    backgroundColor: '#fff0e2',
+    backgroundColor: 'rgba(255,255,255,0.25)', // era '#fff0e2'
   },
 
   itemIcon: {
@@ -243,6 +245,6 @@ const styles = StyleSheet.create({
   itemTexto: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: '#fff', // era '#333'
   },
 });

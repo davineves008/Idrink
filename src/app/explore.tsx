@@ -10,27 +10,30 @@ import {
   Pressable
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { obterUsuario } from '../services/auth';
 
 
 export default function HomeScreen() {
 
   const [nomeUsuario, setNomeUsuario] = useState('');
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
 
-  useEffect(() => {
-    async function carregarUsuario() {
-      const usuario = await obterUsuario();
-
-      if (usuario) {
-        setNomeUsuario(usuario.nome);
+      async function carregarUsuario() {
+        const usuario = await obterUsuario();
+        if (ativo) setNomeUsuario(usuario?.nome ?? '');
       }
-    }
 
-    carregarUsuario();
-  }, []);
+      carregarUsuario();
 
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
 
   const handleLanches = () => {
