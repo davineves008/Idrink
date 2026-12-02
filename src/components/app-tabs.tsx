@@ -1,4 +1,3 @@
-
 import {
   Tabs,
   TabSlot,
@@ -7,8 +6,6 @@ import {
 } from 'expo-router/ui';
 import { usePathname, router } from 'expo-router';
 import React, { useState } from 'react';
-
-
 
 import {
   View,
@@ -20,10 +17,10 @@ import {
 } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import { logout } from '../services/auth';
 import { useCarrinho } from '../constants/contextCarrinho';
-import { Ionicons } from '@expo/vector-icons';
 
 const ROTAS_SEM_MENU = ['/', '/cadastro'];
 
@@ -60,10 +57,7 @@ export default function AppTabs() {
       <View style={{ flex: 1 }}>
         {/* CABEÇALHO */}
         {!esconder && (
-          <View style={[
-            styles.header,
-            { paddingTop: insets.top + 10 }
-          ]}>
+          <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
             <Pressable
               style={styles.menuButton}
               onPress={() => setMenuAberto(true)}
@@ -88,6 +82,7 @@ export default function AppTabs() {
         <TabTrigger name="Pedidos" href="/Pedidos" />
         <TabTrigger name="Carrinho" href="/Carrinho" />
         <TabTrigger name="cadastro" href="/cadastro" />
+        <TabTrigger name="pagamento" href="/pagamento" />
       </TabList>
 
       {/* MENU LATERAL */}
@@ -103,19 +98,19 @@ export default function AppTabs() {
             onPress={() => setMenuAberto(false)}
           />
 
-          <View style={[
-            styles.menuLateral,
-            {
-              paddingTop: insets.top + 20,
-              paddingBottom: insets.bottom + 20
-            }
-          ]}>
+          <View
+            style={[
+              styles.menuLateral,
+              {
+                paddingTop: insets.top + 20,
+                paddingBottom: insets.bottom + 20,
+              },
+            ]}
+          >
             <View style={styles.menuHeader}>
               <Text style={styles.menuLogo}>🍹 IDrink</Text>
 
-              <TouchableOpacity
-                onPress={() => setMenuAberto(false)}
-              >
+              <TouchableOpacity onPress={() => setMenuAberto(false)}>
                 <Text style={styles.fechar}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -127,17 +122,13 @@ export default function AppTabs() {
                 key={item.rota}
                 style={[
                   styles.menuItem,
-                  pathname === item.rota && styles.itemAtivo
+                  pathname === item.rota && styles.itemAtivo,
                 ]}
                 onPress={() => navegar(item.rota)}
               >
-                <Text style={styles.itemIcon}>
-                  {item.icone}
-                </Text>
+                <Text style={styles.itemIcon}>{item.icone}</Text>
 
-                <Text style={styles.itemTexto}>
-                  {item.nome}
-                </Text>
+                <Text style={styles.itemTexto}>{item.nome}</Text>
               </TouchableOpacity>
             ))}
 
@@ -145,11 +136,7 @@ export default function AppTabs() {
 
             <View style={styles.linha} />
 
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={sair}
-            
-            >
+            <TouchableOpacity style={styles.menuItem} onPress={sair}>
               <Ionicons name="log-out-outline" size={24} color="#fff" />
               <Text style={styles.itemTexto}>Sair</Text>
             </TouchableOpacity>
@@ -159,6 +146,7 @@ export default function AppTabs() {
     </Tabs>
   );
 }
+
 const styles = StyleSheet.create({
   header: {
     backgroundColor: '#ff7a00',
@@ -188,6 +176,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
   },
+
   fundo: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -197,7 +186,7 @@ const styles = StyleSheet.create({
     width: '78%',
     maxWidth: 320,
     height: '100%',
-    backgroundColor: '#ff7a00', // era '#fff'
+    backgroundColor: '#ff7a00',
     paddingHorizontal: 20,
   },
 
@@ -211,17 +200,17 @@ const styles = StyleSheet.create({
   menuLogo: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#fff', // era '#ff7a00'
+    color: '#fff',
   },
 
   fechar: {
     fontSize: 25,
-    color: '#fff', // era '#555'
+    color: '#fff',
   },
 
   linha: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.35)', // era '#eee'
+    backgroundColor: 'rgba(255,255,255,0.35)',
     marginVertical: 15,
   },
 
@@ -235,7 +224,7 @@ const styles = StyleSheet.create({
   },
 
   itemAtivo: {
-    backgroundColor: 'rgba(255,255,255,0.25)', // era '#fff0e2'
+    backgroundColor: 'rgba(255,255,255,0.25)',
   },
 
   itemIcon: {
@@ -245,6 +234,6 @@ const styles = StyleSheet.create({
   itemTexto: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#fff', // era '#333'
+    color: '#fff',
   },
 });

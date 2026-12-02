@@ -73,7 +73,6 @@ export default function CarrinhoScreen() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [erros, setErros] = useState<Record<string, boolean>>({});
-  const [pedidoFeito, setPedidoFeito] = useState<{ id?: number } | null>(null);
 
   const finalizar = async () => {
     setErro(null);
@@ -114,6 +113,13 @@ export default function CarrinhoScreen() {
         }),
       });
 
+      // guarda os dados do pedido antes de limpar o formulário
+      const params = {
+        pedidoId: String(resposta?.id ?? ''),
+        total: String(resposta?.valorTotal ?? total),
+        forma: pagamento,
+      };
+
       limpar();
       setRua('');
       setNumero('');
@@ -123,7 +129,9 @@ export default function CarrinhoScreen() {
       setPagamento('');
       setObs('');
       setErros({});
-      setPedidoFeito({ id: resposta?.id });
+
+      // vai para a tela de pagamento
+   router.push({ pathname: '/pagamento', params } as any);
     } catch (e: any) {
       setErro(e?.message || 'Não foi possível finalizar o pedido.');
     } finally {
@@ -152,46 +160,8 @@ export default function CarrinhoScreen() {
               </View>
             </View>
 
-            {/* PEDIDO REALIZADO */}
-            {pedidoFeito && (
-              <View style={[styles.card, styles.centerCard]}>
-                <Text style={styles.bigEmoji}>✅</Text>
-                <Text style={styles.stateTitle}>Pedido realizado!</Text>
-                {pedidoFeito.id ? (
-                  <Text style={styles.orderNumber}>Pedido #{pedidoFeito.id}</Text>
-                ) : null}
-                <Text style={styles.stateText}>
-                  Acompanhe o andamento na aba de pedidos.
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.primaryButton}
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    setPedidoFeito(null);
-                    router.push('/Pedidos');
-                  }}
-                >
-                  <Text style={styles.primaryButtonText}>Ver meus pedidos</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.secondaryButton}
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    setPedidoFeito(null);
-                    router.push('/Bebidas');
-                  }}
-                >
-                  <Text style={styles.secondaryButtonText}>
-                    Continuar comprando
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
             {/* CARRINHO VAZIO */}
-            {!pedidoFeito && itens.length === 0 && (
+            {itens.length === 0 && (
               <View style={[styles.card, styles.centerCard]}>
                 <Text style={styles.bigEmoji}>🛒</Text>
                 <Text style={styles.stateTitle}>Seu carrinho está vazio</Text>
@@ -210,7 +180,7 @@ export default function CarrinhoScreen() {
             )}
 
             {/* CARRINHO COM ITENS */}
-            {!pedidoFeito && itens.length > 0 && (
+            {itens.length > 0 && (
               <>
                 {/* ITENS */}
                 <View style={styles.card}>
@@ -428,9 +398,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  /* espaço para o menu inferior */
   scrollContent: {
-    paddingBottom: 130,
+    paddingBottom: 40,
   },
 
   /* HEADER */
@@ -510,13 +479,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 20,
-  },
-
-  orderNumber: {
-    color: '#ff7a00',
-    fontSize: 16,
-    fontWeight: '800',
-    marginTop: 6,
   },
 
   /* ITENS */
@@ -734,7 +696,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
 
-  /* BOTÕES */
+  /* BOTÃO */
 
   primaryButton: {
     height: 52,
@@ -756,23 +718,6 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: '800',
-  },
-
-  secondaryButton: {
-    height: 48,
-    alignSelf: 'stretch',
-    borderRadius: 13,
-    borderWidth: 1.5,
-    borderColor: '#ff7a00',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10,
-  },
-
-  secondaryButtonText: {
-    color: '#ff7a00',
-    fontSize: 15,
     fontWeight: '800',
   },
 });
