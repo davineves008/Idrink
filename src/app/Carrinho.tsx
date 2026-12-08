@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 
 import { useCarrinho } from '../constants/contextCarrinho';
 import { request } from '../services/api';
+import { buscarCep } from '../services/cep';
 
 const PAGAMENTOS = [
   { id: 'Pix', icone: '💠' },
@@ -55,9 +56,9 @@ export default function CarrinhoScreen() {
 
   const {
     itens = [],
-    alterarQuantidade = () => {},
-    remover = () => {},
-    limpar = () => {},
+    alterarQuantidade = () => { },
+    remover = () => { },
+    limpar = () => { },
     total = 0,
     quantidadeTotal = 0,
   } = useCarrinho();
@@ -73,6 +74,31 @@ export default function CarrinhoScreen() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [erros, setErros] = useState<Record<string, boolean>>({});
+
+  const [avisoCep, setAvisoCep] = useState('');
+
+  const mudarCep = async (texto: string) => {
+    const digitos = texto.replace(/\D/g, '').slice(0, 8);
+    if (digitos === cep) return;
+
+    setCep(digitos);
+    setAvisoCep('');
+    if (digitos.length !== 8) return;
+
+    setAvisoCep('Buscando CEP...');
+    const endereco = await buscarCep(digitos);
+
+    if (!endereco) {
+      setAvisoCep('CEP não encontrado. Preencha manualmente.');
+      return;
+    }
+
+    setRua(endereco.rua || '');
+    setBairro(endereco.bairro || '');
+    setCidade(endereco.cidade || '');
+    setErros((e) => ({ ...e, cep: false, rua: false, bairro: false, cidade: false }));
+    setAvisoCep('');
+  };
 
   const finalizar = async () => {
     setErro(null);
@@ -131,7 +157,7 @@ export default function CarrinhoScreen() {
       setErros({});
 
       // vai para a tela de pagamento
-   router.push({ pathname: '/pagamento', params } as any);
+      router.push({ pathname: '/pagamento', params } as any);
     } catch (e: any) {
       setErro(e?.message || 'Não foi possível finalizar o pedido.');
     } finally {
@@ -251,6 +277,16 @@ export default function CarrinhoScreen() {
                 {/* ENDEREÇO */}
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>📍 Endereço de entrega</Text>
+
+                  <Campo
+                    label="CEP"
+                    placeholder="00000-000"
+                    keyboardType="numeric"
+                    value={formatarCep(cep)}
+                    onChangeText={mudarCep}
+                    erro={erros.cep}
+                  />
+                  {avisoCep ? <Text style={styles.stateText}>{avisoCep}</Text> : null}
 
                   <Campo
                     label="Rua"

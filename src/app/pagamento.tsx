@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
@@ -9,6 +10,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+
+import { request } from '../services/api';
 
 const formatarPreco = (valor: number) =>
   Number(valor).toLocaleString('pt-BR', {
@@ -27,6 +30,27 @@ export default function PagamentoScreen() {
 
   const valor = total && !isNaN(Number(total)) ? Number(total) : null;
   const ehPix = (forma || '').toLowerCase() === 'pix';
+
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const continuar = async () => {
+    setErro(null);
+
+    try {
+      setEnviando(true);
+
+      if (pedidoId) {
+        await request(`/pedidos/${pedidoId}/confirmar`, { method: 'POST' });
+      }
+
+      router.push('/Pedidos');
+    } catch (e: any) {
+      setErro(e?.message || 'Não foi possível confirmar o pedido.');
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -87,12 +111,19 @@ export default function PagamentoScreen() {
 
           {/* CONTINUAR */}
           <View style={styles.botaoArea}>
+            {erro && <Text style={styles.erroTexto}>{erro}</Text>}
+
             <TouchableOpacity
-              style={styles.botao}
+              style={[styles.botao, enviando && { opacity: 0.7 }]}
               activeOpacity={0.85}
-              onPress={() => router.push('/Pedidos')}
+              onPress={continuar}
+              disabled={enviando}
             >
-              <Text style={styles.botaoTexto}>Continuar</Text>
+              {enviando ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text style={styles.botaoTexto}>Continuar</Text>
+              )}
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -214,6 +245,14 @@ const styles = StyleSheet.create({
   botaoArea: {
     paddingHorizontal: 20,
     marginTop: 20,
+  },
+
+  erroTexto: {
+    color: '#d62828',
+    fontSize: 13,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 12,
   },
 
   botao: {
