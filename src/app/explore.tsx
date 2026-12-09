@@ -1,23 +1,22 @@
-
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Pressable
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
 import { obterUsuario } from '../services/auth';
-
+import { registrarPush } from '../services/push';
 
 export default function HomeScreen() {
-
   const [nomeUsuario, setNomeUsuario] = useState('');
+
+  // Carrega o nome do usuário sempre que a tela ganha foco
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
@@ -35,6 +34,20 @@ export default function HomeScreen() {
     }, [])
   );
 
+  // Pede permissão de notificação e mostra o token (apenas para teste)
+  useEffect(() => {
+    async function ativarNotificacoes() {
+      const usuario = await obterUsuario();
+      if (!usuario) return;
+
+      const token = await registrarPush();
+      if (token) {
+        Alert.alert('Token (teste)', token); // temporário
+      }
+    }
+
+    ativarNotificacoes();
+  }, []);
 
   const handleLanches = () => {
     router.push('/Lanches');

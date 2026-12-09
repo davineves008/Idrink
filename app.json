@@ -10,29 +10,33 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-   "android": {
-  "adaptiveIcon": {
-    "backgroundColor": "#ff7a00",
-    "foregroundImage": "./assets/images/adaptative-icon.png"
-  },
-  "predictiveBackGestureEnabled": false,
-  "package": "com.davi005.Idrink"
-},
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ff7a00",
+        "foregroundImage": "./assets/images/adaptative-icon.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.davi005.Idrink",
+      "googleServicesFile": "./google-services.json"
+    },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
-     [
-  "expo-splash-screen",
-  {
-    "backgroundColor": "#ff7a00",
-    "image": "./assets/images/icon.png",
-    "imageWidth": 200
-  }
-],
+      "expo-notifications",
+
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ff7a00",
+          "image": "./assets/images/icon.png",
+          "imageWidth": 200
+        }
+      ],
       "expo-secure-store"
+      
     ],
     "experiments": {
       "typedRoutes": true,

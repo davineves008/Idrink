@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "53492421089",
+    "project_id": "idrink-8a260",
+    "storage_bucket": "idrink-8a260.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:53492421089:android:b77dbf632015bff35f82a0",
+        "android_client_info": {
+          "package_name": "com.davi005.Idrink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBinFvNpZxS1CjI6gqNynS52ZkufVv7SJ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
