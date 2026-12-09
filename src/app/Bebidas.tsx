@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 
 import { CATEGORIAS } from '../constants/categorias';
 import { getProdutos, Produto } from '../services/api';
@@ -52,9 +53,11 @@ export default function BebidasScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    carregarBebidas();
-  }, [carregarBebidas]);
+  useFocusEffect(
+    useCallback(() => {
+      carregarBebidas();
+    }, [carregarBebidas])
+  );
 
   const adicionarCarrinho = (bebida: Produto) => {
     adicionar({
