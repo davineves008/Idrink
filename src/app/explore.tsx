@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { obterUsuario } from '../services/auth';
 import { registrarPush } from '../services/push';
+import { Share } from 'react-native';
 
 export default function HomeScreen() {
   const [nomeUsuario, setNomeUsuario] = useState('');
@@ -40,10 +41,7 @@ export default function HomeScreen() {
       const usuario = await obterUsuario();
       if (!usuario) return;
 
-      const token = await registrarPush();
-      if (token) {
-        Alert.alert('Token (teste)', token); // temporário
-      }
+      await registrarPush();
     }
 
     ativarNotificacoes();
